@@ -102,6 +102,12 @@ jobs:
       - name: Set artifact name
         id: artifact
         run: echo "name=${IMAGE_NAME}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - name: Check shell syntax
+        run: |
+          bash -n run.sh
+          bash -n lib/calcardbackup-options.bashlib
+          bash -n tests/test_calcard_opts.sh
+          bash -n tests/test_rootless.sh
       - name: Test startup option handling
         run: bash tests/test_calcard_opts.sh
 
