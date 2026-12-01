@@ -16,7 +16,7 @@ backup_owner="$(stat -c '%u:%g' "$backup_dir")"
 
 cleanup() {
   docker rm --force "$container_name" >/dev/null 2>&1 || true
-  rm -rf "$tmp_dir"
+  sudo rm -rf "$tmp_dir"
 }
 trap cleanup EXIT
 
