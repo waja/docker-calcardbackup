@@ -7,7 +7,12 @@ tmp_dir="$(mktemp -d)"
 backup_dir="$tmp_dir/backup"
 
 mkdir -p "$backup_dir"
-chmod 0777 "$backup_dir"
+chmod 0755 "$backup_dir"
+sudo chown 1000:1000 "$backup_dir"
+
+backup_owner="$(stat -c '%u:%g' "$backup_dir")"
+[[ "$backup_owner" == "1000:1000" ]] ||
+  { printf 'ERROR: backup directory is owned by %s, expected 1000:1000\n' "$backup_owner" >&2; exit 1; }
 
 cleanup() {
   docker rm --force "$container_name" >/dev/null 2>&1 || true
