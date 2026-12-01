@@ -25,35 +25,42 @@ docker container run -d \
 
 ## Running rootlessly as a dedicated user
 
-As cron jobs are scheduled by [supercronic](https://github.com/aptible/supercronic), it is possible to deploy this image in rootless mode with a dedicated user.
+The image uses [Supercronic](https://github.com/aptible/supercronic) to run scheduled backups. It can therefore run as a dedicated, unprivileged user.
 
-The user running the container must have following permissions:
+The selected UID/GID must have:
 
-- read access to the nexcloud config path (`/path/to/my/nextcloud/config`)
-- write access to further mounted host paths (`/path/to/my/backup/folder` etc.)
-- access to nextcloud's database (`SELECT` priviledge at a minimum)
+- Read access to the Nextcloud configuration mounted at `/nextcloud/config`.
+- Write access to the host directory mounted at `/backup`.
+- Access to the Nextcloud database, with at least the `SELECT` privilege.
 
-Additionally, all files changing at runtime such as `BACKUP_LOG`, `CRONTAB_FILE` and `MARIADB_CLIENT_CNF` must point to writable mounts or volumes inside the container, for instance `/backup`:
+For example, make the host backup directory writable by UID/GID `1000:1000`:
 
-```env
-BACKUP_LOG=/backup/backup.log
-CRONTAB_FILE=/backup/crontab.conf
-MARIADB_CLIENT_CNF=/backup/mariadb-client.cnf
+```sh
+sudo chown 1000:1000 /path/to/my/backup/folder
 ```
 
-Start the rootless container with `--user` and `--read-only` flags. `--user` designates the user with limited priviledges while `--read-only` prevents changes to the core image.
-Assuming user with `uid=1000` and `gid=1000` meets above requirements:
+With a read-only root filesystem, override the default log and crontab paths so that both files are created on the writable `/backup` mount:
 
 ```cmd
 docker container run -d \
     --user 1000:1000 \
     --read-only \
     --link mysql \
+    --env BACKUP_LOG=/backup/backup.log \
+    --env CRONTAB_FILE=/backup/crontab.conf \
     --volume /path/to/my/backup/folder:/backup \
     --volume /path/to/my/nextcloud/config:/nextcloud/config:ro \
     waja/calcardbackup
 ```
 
+When `MARIADB_SSL_SKIP=true` is needed, also set `MARIADB_CLIENT_CNF` to a writable path on the backup mount:
+
+```text
+MARIADB_SSL_SKIP=true
+MARIADB_CLIENT_CNF=/backup/mariadb-client.cnf
+```
+
+The image exposes this file to MariaDB's global option-file chain through `/etc/my.cnf.d/my.cnf`. The backup directory must therefore remain writable by the selected UID/GID.
 
 ## Docker compose
 
@@ -61,17 +68,22 @@ There is a [`docker-compose-example.yml`](https://raw.githubusercontent.com/waja
 
 ## Variables
 
-    CRON_TIME         the interval of cron job to run mysqldump. `5 4 * * *` by default, which is every day at 04:05 (optional)
-    INIT_BACKUP       if set, create a backup when the container starts (optional)
-    BACKUP_DIR        location where the backup should be stored; defaults to `/backup/` (optional)
-    NC_DIR            location where Nextcloud config/config.php is searched for, defaults to `/nextcloud/` (optional)
-    NC_HOST           hostname Nextcloud webinterface running on (optional)
-    NC_PORT           port Nextcloud webinterface running on; defaults to `443` (optional)
-    DB_HOST           hostname database running on (optional)
-    DB_PORT           port database running on; defaults to `3306` (optional)
-    CALCARD_OPTS      options passed to calcardbackup (optional)
-    BACKUP_LOG        log file for startup and scheduled backups; defaults to `/backup.log` (optional)
-    CRONTAB_FILE      generated crontab file; defaults to `/crontab.conf` (optional)
-    MARIADB_SSL_SKIP  set to 'true' to prevent mariadb client force to use SSL
+```text
+CRON_TIME         the interval of cron job to run mysqldump. `5 4 * * *` by default, which is every day at 04:05 (optional)
+INIT_BACKUP       if set, create a backup when the container starts (optional)
+BACKUP_DIR        location where the backup should be stored; defaults to `/backup/` (optional)
+NC_DIR            location where Nextcloud config/config.php is searched for, defaults to `/nextcloud/` (optional)
+NC_HOST           hostname Nextcloud webinterface running on (optional)
+NC_PORT           port Nextcloud webinterface running on; defaults to `443` (optional)
+DB_HOST           hostname database running on (optional)
+DB_PORT           port database running on; defaults to `3306` (optional)
+CALCARD_OPTS      options passed to calcardbackup (optional)
+BACKUP_LOG        log file for startup and scheduled backups; defaults to `/backup.log` (optional)
+CRONTAB_FILE      generated crontab file; defaults to `/crontab.conf` (optional)
+MARIADB_SSL_SKIP  set to 'true' to prevent the MariaDB client from enforcing SSL
+MARIADB_CLIENT_CNF
+                  path to the MariaDB client option file when MARIADB_SSL_SKIP=true;
+                  defaults to `/etc/my.cnf.d/mariadb-client.cnf`
+```
 
-Both paths may be absolute or relative. Relative paths are resolved against the container's working directory. Parent directories are created during startup; the paths must still be writable. `BACKUP_LOG` must not contain `#`, because it is embedded in the generated cron command.
+Both `BACKUP_LOG` and `CRONTAB_FILE` may be absolute or relative paths. Relative paths are resolved against the container's working directory. Parent directories are created during startup; the paths must still be writable. For rootless deployments with a read-only root filesystem, set both paths to the writable backup mount. `BACKUP_LOG` must not contain `#`, because it is embedded in the generated cron command.
