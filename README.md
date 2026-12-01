@@ -53,14 +53,14 @@ docker container run -d \
     waja/calcardbackup
 ```
 
-When `MARIADB_SSL_SKIP=true` is needed, also set `MARIADB_CLIENT_CNF` to a writable path on the backup mount:
+When `MARIADB_SSL_SKIP=true` is needed, add these options to the `docker run` command above:
 
-```text
-MARIADB_SSL_SKIP=true
-MARIADB_CLIENT_CNF=/backup/mariadb-client.cnf
+```cmd
+--env MARIADB_SSL_SKIP=true \
+--env MARIADB_CLIENT_CNF=/backup/mariadb-client.cnf
 ```
 
-The image exposes this file to MariaDB's global option-file chain through `/etc/my.cnf.d/my.cnf`. The backup directory must therefore remain writable by the selected UID/GID.
+The default config path `/etc/my.cnf.d/mariadb-client.cnf` and MariaDB's included `/etc/my.cnf.d/my.cnf` entry both resolve to the file on `/backup`. The backup directory must therefore remain writable by the selected UID/GID.
 
 ## Docker compose
 
