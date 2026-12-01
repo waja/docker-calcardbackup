@@ -69,9 +69,14 @@ docker exec "$container_name" sh -c 'test -w /backup/backup.log' ||
 # Verify that the standard MariaDB option-file location resolves into the
 # writable backup mount, then exercise the same --defaults-extra-file
 # mechanism used by calcardbackup 11.2.0.
-link_target="$(docker exec "$container_name" readlink /etc/my.cnf.d/my.cnf)"
-[[ "$link_target" == "/backup/mariadb-client.cnf" ]] ||
-  fail "MariaDB client configuration symlink points to $link_target"
+default_cnf_target="$(docker exec "$container_name" readlink /etc/my.cnf.d/mariadb-client.cnf)"
+[[ "$default_cnf_target" == "/backup/mariadb-client.cnf" ]] ||
+  fail "default MariaDB client config path points to $default_cnf_target"
+
+included_cnf_target="$(docker exec "$container_name" readlink /etc/my.cnf.d/my.cnf)"
+[[ "$included_cnf_target" == "/etc/my.cnf.d/mariadb-client.cnf" ]] ||
+  fail "MariaDB option-file entry points to $included_cnf_target"
+
 
 db_client="$(
   docker exec "$container_name" sh -c '
