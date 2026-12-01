@@ -45,9 +45,10 @@ RUN curl -L "https://codeberg.org/BernieO/calcardbackup/archive/v$CALCARDBACKUP_
   apk del build-dependencies && \
   # Install needed packages
   apk --no-cache add bash curl findutils mysql-client postgresql-client sqlite gzip zip gnupg supercronic && \
-  # Create the backup mount and expose MariaDB's client config through it
+  # Keep the default client config path while storing its contents on /backup
   mkdir -p /backup /etc/my.cnf.d && \
-  ln -sfn /backup/mariadb-client.cnf /etc/my.cnf.d/my.cnf
+  ln -sfn /backup/mariadb-client.cnf /etc/my.cnf.d/mariadb-client.cnf && \
+  ln -sfn /etc/my.cnf.d/mariadb-client.cnf /etc/my.cnf.d/my.cnf
 
 VOLUME ["/backup"]
 
