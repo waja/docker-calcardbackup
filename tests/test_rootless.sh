@@ -48,8 +48,8 @@ for ((attempt = 0; attempt < 30; attempt++)); do
 	[[ "$running" == "true" ]] || fail "container exited before startup completed"
 
 	if [[ -f "$backup_dir/backup.log" &&
-			-f "$backup_dir/crontab.conf" &&
-			-f "$backup_dir/mariadb-client.cnf" ]]; then
+		-f "$backup_dir/crontab.conf" &&
+		-f "$backup_dir/mariadb-client.cnf" ]]; then
 		break
 	fi
 	sleep 1
