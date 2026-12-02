@@ -25,7 +25,8 @@ docker container run -d \
 
 ## Running rootlessly as a dedicated user
 
-The image uses [Supercronic](https://github.com/aptible/supercronic) to run scheduled backups. It can therefore run as a dedicated, unprivileged user.
+The image uses [Supercronic](https://github.com/aptible/supercronic) to run
+scheduled backups. It can therefore run as a dedicated, unprivileged user.
 
 The selected UID/GID must have:
 
@@ -39,7 +40,8 @@ For example, make the host backup directory writable by UID/GID `1000:1000`:
 sudo chown 1000:1000 /path/to/my/backup/folder
 ```
 
-With a read-only root filesystem, override the default log and crontab paths so that both files are created on the writable `/backup` mount:
+With a read-only root filesystem, override the default log and crontab paths so
+that both files are created on the writable `/backup` mount:
 
 ```cmd
 docker container run -d \
@@ -53,18 +55,25 @@ docker container run -d \
     waja/calcardbackup
 ```
 
-When `MARIADB_SSL_SKIP=true` is needed, add these options to the `docker run` command above:
+When `MARIADB_SSL_SKIP=true` is needed, add these options to the `docker run`
+command above:
 
 ```cmd
 --env MARIADB_SSL_SKIP=true \
 --env MARIADB_CLIENT_CNF=/backup/mariadb-client.cnf
 ```
 
-The default config path `/etc/my.cnf.d/mariadb-client.cnf` and MariaDB's included `/etc/my.cnf.d/my.cnf` entry both resolve to the file on `/backup`. The backup directory must therefore remain writable by the selected UID/GID.
+The default config path `/etc/my.cnf.d/mariadb-client.cnf` and MariaDB's
+included `/etc/my.cnf.d/my.cnf` entry both resolve to the file on `/backup`. The
+backup directory must therefore remain writable by the selected UID/GID.
 
 ## Docker compose
 
-There is a [`docker-compose-example.yml`](https://raw.githubusercontent.com/waja/docker-calcardbackup/development/docker-compose-example.yml) and a [`docker-compose-complex-example.yml`](https://raw.githubusercontent.com/waja/docker-calcardbackup/development/docker-compose-complex-example.yml) available. Feel free to have a look if there is something you can use.
+There is a
+[`docker-compose-example.yml`](https://raw.githubusercontent.com/waja/docker-calcardbackup/development/docker-compose-example.yml)
+and a
+[`docker-compose-complex-example.yml`](https://raw.githubusercontent.com/waja/docker-calcardbackup/development/docker-compose-complex-example.yml)
+available. Feel free to have a look if there is something you can use.
 
 ## Variables
 
@@ -86,4 +95,9 @@ MARIADB_CLIENT_CNF
                   defaults to `/etc/my.cnf.d/mariadb-client.cnf`
 ```
 
-Both `BACKUP_LOG` and `CRONTAB_FILE` may be absolute or relative paths. Relative paths are resolved against the container's working directory. Parent directories are created during startup; the paths must still be writable. For rootless deployments with a read-only root filesystem, set both paths to the writable backup mount. `BACKUP_LOG` must not contain `#`, because it is embedded in the generated cron command.
+Both `BACKUP_LOG` and `CRONTAB_FILE` may be absolute or relative paths. Relative
+paths are resolved against the container's working directory. Parent directories
+are created during startup; the paths must still be writable. For rootless
+deployments with a read-only root filesystem, set both paths to the writable
+backup mount. `BACKUP_LOG` must not contain `#`, because it is embedded in the
+generated cron command.
