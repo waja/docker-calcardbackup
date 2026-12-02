@@ -12,7 +12,10 @@ sudo chown 1000:1000 "$backup_dir"
 
 backup_owner="$(stat -c '%u:%g' "$backup_dir")"
 [[ "$backup_owner" == "1000:1000" ]] ||
-	{ printf 'ERROR: backup directory is owned by %s, expected 1000:1000\n' "$backup_owner" >&2; exit 1; }
+	{
+		printf 'ERROR: backup directory is owned by %s, expected 1000:1000\n' "$backup_owner" >&2
+		exit 1
+	}
 
 cleanup() {
 	docker rm --force "$container_name" >/dev/null 2>&1 || true
@@ -45,8 +48,8 @@ for ((attempt = 0; attempt < 30; attempt++)); do
 	[[ "$running" == "true" ]] || fail "container exited before startup completed"
 
 	if [[ -f "$backup_dir/backup.log" &&
-				-f "$backup_dir/crontab.conf" &&
-				-f "$backup_dir/mariadb-client.cnf" ]]; then
+	-f "$backup_dir/crontab.conf" &&
+	-f "$backup_dir/mariadb-client.cnf" ]]; then
 		break
 	fi
 	sleep 1
@@ -81,7 +84,6 @@ default_cnf_target="$(docker exec "$container_name" readlink /etc/my.cnf.d/maria
 included_cnf_target="$(docker exec "$container_name" readlink /etc/my.cnf.d/my.cnf)"
 [[ "$included_cnf_target" == "/etc/my.cnf.d/mariadb-client.cnf" ]] ||
 	fail "MariaDB option-file entry points to $included_cnf_target"
-
 
 db_client="$(
 	docker exec "$container_name" sh -c '
