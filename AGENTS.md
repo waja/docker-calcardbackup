@@ -65,6 +65,18 @@ security boundaries, and workflow exceptions.
   CodeQL PR workflow uses `pull_request_target` with trusted workflow code
   and read-only scan permissions, then publishes through its separately
   validated trusted publisher.
+- Any future SARIF handoff must establish provenance for the exact
+  repository, ref, and commit using evidence from a trusted workflow.
+  Prefer rerunning the scanner from the trusted workflow definition against
+  the verified PR commit, with scanner setup, queries, exclusions, and other
+  security-relevant configuration loaded only from an approved trusted
+  revision. Never trust a SARIF file or metadata produced by an untrusted PR
+  workflow as proof of what was scanned.
+- If an artifact handoff is unavoidable, validate its integrity, SARIF
+  content, and target against trusted workflow evidence before upload. Reject
+  the report when provenance cannot be established. Artifact handoff can
+  reduce duplicate work but adds provenance and validation complexity; it
+  must not weaken the trust boundary or create public PR SARIF artifacts.
 
 ## Project: docker-calcardbackup
 
