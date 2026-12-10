@@ -8,6 +8,7 @@ security boundaries, and workflow exceptions.
 
 ## Repository-specific workflow
 
+- Keep every pull request in Draft while implementation, validation, and self-review are in progress. Mark it ready for review only after explicit user approval; return it to Draft if further implementation work becomes necessary.
 - Pull requests target `development`, the repository's integration branch.
 - For ordinary PRs, wait for the automated reviews configured and expected
   for that PR before merging. Determine expected reviewers from repository
@@ -42,6 +43,7 @@ security boundaries, and workflow exceptions.
 
 ## CI security and SARIF handling
 
+- Treat pull-request-controlled code as untrusted in CI. Never expose publishing credentials or privileged secrets to untrusted PR workflows; keep publishing and unrelated write permissions out of PR validation.
 - Keep CodeQL pull-request analysis read-only. The separate
   `codeql-pr-upload.yml` workflow must run from the default branch, verify
   the current PR head against the completed source run, and rerun the scanner
