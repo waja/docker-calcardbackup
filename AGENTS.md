@@ -47,12 +47,6 @@ security boundaries, and workflow exceptions.
 ## CI security and SARIF handling
 
 - Treat pull-request-controlled code as untrusted in CI. Never expose publishing credentials or privileged secrets to untrusted PR workflows; keep publishing and unrelated write permissions out of PR validation.
-- Declare `GITHUB_TOKEN` permissions explicitly and grant only the minimum
-  required scope. Prefer job-level permissions so scanner and validation jobs
-  do not inherit permissions needed only for publishing or reporting.
-- Do not pass `GITHUB_TOKEN` to third-party actions unless their documented
-  functionality requires it. When required, expose it only to the relevant
-  step or job and keep its permissions to the minimum necessary.
 - Keep CodeQL pull-request analysis read-only. The separate
   `codeql-pr-upload.yml` workflow must run from the default branch, verify
   the current PR head against the completed source run, and rerun the scanner
@@ -63,11 +57,14 @@ security boundaries, and workflow exceptions.
   remain data only: never execute PR-controlled scripts, actions, build
   steps, or configuration. Keep checkout credentials unpersisted.
 - Do not consume SARIF or other artifacts produced by an untrusted PR
-  workflow. Keep `security-events: write` scoped to trusted publishing jobs:
-  CodeQL branch analysis and the separately validated CodeQL PR publisher,
-  plus the container SARIF uploader for eligible non-PR events. Do not grant
-  it to ordinary PR validation or scanner jobs, or to workflows or code
-  controlled by a pull request.
+  workflow. Grant `security-events: write` only to trusted publishing jobs:
+  CodeQL branch analysis and the separately validated CodeQL PR publisher.
+  The container SARIF uploader in `docker.image.yml` is an explicit
+  repository-specific exception: it may receive this permission only for
+  eligible trusted non-PR events under that workflow's event, ref, and actor
+  conditions. It must not run for `pull_request` events or execute
+  PR-controlled code. Do not grant the permission to ordinary PR validation
+  or scanner jobs, or to workflows or code controlled by a pull request.
 - Container scanner jobs in `docker.image.yml` must not persist raw SARIF
   reports as workflow artifacts for PR runs. SARIF artifacts are uploaded
   only for non-PR events and are short-lived; separate uploader jobs grant
@@ -229,12 +226,12 @@ security boundaries, and workflow exceptions.
   scans; never let a PR-controlled configuration select queries or exclusions.
   PR source may be checked out for static analysis, but must remain data only:
   never execute PR-controlled scripts, actions, build steps, or configuration.
-  Keep checkout credentials unpersisted. Do not consume SARIF or other artifacts produced by an
-  untrusted PR workflow. Keep `security-events: write` scoped to trusted
-  publishing jobs: CodeQL branch analysis and the separately validated CodeQL
-  PR publisher, plus the container SARIF uploader for eligible non-PR events.
-  Do not grant it to ordinary PR validation or scanner jobs, or to workflows
-  or code controlled by a pull request.
+  Keep checkout credentials unpersisted. Do not consume SARIF or other
+  artifacts produced by an untrusted PR workflow. The `upload-sarif` job in
+  `docker.image.yml` is the only container-scanner job allowed
+  `security-events: write`; its event, ref, and actor conditions must keep it
+  limited to eligible trusted non-PR events. Never grant this permission to
+  scanner jobs or PR-controlled workflows or code.
 - Preserve the separation between lint/security checks, image build,
   container tests, and publishing.
 - For Dockerfile or runtime changes, run the image build and relevant
