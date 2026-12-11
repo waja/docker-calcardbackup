@@ -50,7 +50,11 @@ security boundaries, and workflow exceptions.
 - Keep CodeQL pull-request analysis read-only. The separate
   `codeql-pr-upload.yml` workflow must run from the default branch, verify
   the current PR head against the completed source run, and rerun the scanner
-  from trusted workflow code before publishing.
+  from trusted workflow code before publishing. This scan path depends on the
+  repository Actions policy allowing `pull_request_target` for
+  `.github/workflows/codeql.yml`. If GitHub blocks that event, neither the
+  PR scan nor its `workflow_run` publisher starts, and PR CodeQL results
+  remain unavailable until the policy allows the event.
 - Use `.github/codeql/codeql-config.yml` from the trusted checkout for both
   PR scans; never let a PR-controlled configuration select queries or
   exclusions. PR source may be checked out for static analysis, but must
@@ -58,12 +62,11 @@ security boundaries, and workflow exceptions.
   steps, or configuration. Keep checkout credentials unpersisted.
 - Do not consume SARIF or other artifacts produced by an untrusted PR
   workflow. Grant `security-events: write` only to trusted publishing jobs:
-  CodeQL branch analysis and the separately validated CodeQL PR publisher.
-  The container SARIF uploader in `docker.image.yml` is an explicit
-  repository-specific exception: it may receive this permission only for
-  eligible trusted non-PR events under that workflow's event, ref, and actor
-  conditions. It must not run for `pull_request` events or execute
-  PR-controlled code. Do not grant the permission to ordinary PR validation
+  CodeQL branch analysis, the separately validated CodeQL PR publisher, and
+  the container SARIF uploader in `docker.image.yml`. The container uploader
+  is limited to eligible trusted non-PR events by that workflow's event, ref,
+  and actor conditions; it must not run for `pull_request` events or execute
+  PR-controlled code. Do not grant this permission to ordinary PR validation
   or scanner jobs, or to workflows or code controlled by a pull request.
 - Container scanner jobs in `docker.image.yml` must not persist raw SARIF
   reports as workflow artifacts for PR runs. SARIF artifacts are uploaded
@@ -109,10 +112,14 @@ security boundaries, and workflow exceptions.
 - `.github/actions/codeql-analysis/action.yml` contains the shared CodeQL
   initialization and analysis steps for GitHub Actions workflow files.
   `.github/workflows/codeql.yml` invokes it for trusted branch scans and
-  read-only `pull_request_target` scans. The PR job runs from the trusted base
-  workflow, loads the helper from the trusted base commit, and checks out PR
-  source separately as static-analysis input only. The workflow has no manual
-  dispatch trigger, so privileged scans run only on pushes and the schedule.
+  read-only `pull_request_target` scans. The PR scan requires the repository
+  Actions policy to allow `pull_request_target` for this workflow. If GitHub
+  blocks the event, the PR scan and its `workflow_run` publisher do not start,
+  so PR CodeQL results are unavailable until the policy is updated. The PR job
+  runs from the trusted base workflow, loads the helper from the trusted base
+  commit, and checks out PR source separately as static-analysis input only.
+  The workflow has no manual dispatch trigger, so privileged scans run only
+  on pushes and the schedule.
   `.github/workflows/codeql-pr-upload.yml` runs from the trusted default
   branch. The trusted PR scan passes only its PR number, source repository,
   and exact head SHA through a small metadata artifact (never SARIF). The
