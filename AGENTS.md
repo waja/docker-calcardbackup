@@ -8,7 +8,7 @@ security boundaries, and workflow exceptions.
 
 ## Repository-specific workflow
 
-- Keep every pull request in Draft while implementation, validation, and self-review are in progress. Mark it ready for review only after explicit user approval; return it to Draft if further implementation work becomes necessary.
+- Create every new pull request as a Draft, including when implementation, validation, and self-review are already complete. Keep it in Draft until explicit user approval to mark it ready for review; return it to Draft if further implementation work becomes necessary.
 - Pull requests target `development`, the repository's integration branch.
 - For ordinary PRs, wait for the automated reviews configured and expected
   for that PR before merging. Determine expected reviewers from repository
@@ -29,6 +29,9 @@ security boundaries, and workflow exceptions.
   project; it does not mean green CI proves equivalent scan results.
 - After the final push, ensure CI and applicable reviews apply to the current
   PR head, and resolve or consciously disposition outstanding review threads.
+  Merge only after all checks required by repository policy and applicable
+  workflows have succeeded. Do not require workflows whose documented trigger
+  conditions were not met.
   Pass the checked head SHA as an expected SHA to the merge operation; abort
   if it no longer matches.
 - Immediately before merging, re-fetch the PR head SHA, expected review
@@ -44,6 +47,12 @@ security boundaries, and workflow exceptions.
 ## CI security and SARIF handling
 
 - Treat pull-request-controlled code as untrusted in CI. Never expose publishing credentials or privileged secrets to untrusted PR workflows; keep publishing and unrelated write permissions out of PR validation.
+- Declare `GITHUB_TOKEN` permissions explicitly and grant only the minimum
+  required scope. Prefer job-level permissions so scanner and validation jobs
+  do not inherit permissions needed only for publishing or reporting.
+- Do not pass `GITHUB_TOKEN` to third-party actions unless their documented
+  functionality requires it. When required, expose it only to the relevant
+  step or job and keep its permissions to the minimum necessary.
 - Keep CodeQL pull-request analysis read-only. The separate
   `codeql-pr-upload.yml` workflow must run from the default branch, verify
   the current PR head against the completed source run, and rerun the scanner
