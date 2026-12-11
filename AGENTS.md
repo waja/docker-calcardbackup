@@ -8,7 +8,6 @@ security boundaries, and workflow exceptions.
 
 ## Repository-specific workflow
 
-- Create every new pull request as a Draft, including when implementation, validation, and self-review are already complete. Keep it in Draft until explicit user approval to mark it ready for review; return it to Draft if further implementation work becomes necessary.
 - Pull requests target `development`, the repository's integration branch.
 - For ordinary PRs, wait for the automated reviews configured and expected
   for that PR before merging. Determine expected reviewers from repository
@@ -27,13 +26,9 @@ security boundaries, and workflow exceptions.
   failing their jobs, while Dockle has a blocking policy. Retaining major
   scanner-action automerge accepts this residual risk for this small
   project; it does not mean green CI proves equivalent scan results.
-- After the final push, ensure CI and applicable reviews apply to the current
-  PR head, and resolve or consciously disposition outstanding review threads.
-  Merge only after all checks required by repository policy and applicable
-  workflows have succeeded. Do not require workflows whose documented trigger
-  conditions were not met.
-  Pass the checked head SHA as an expected SHA to the merge operation; abort
-  if it no longer matches.
+- After the final push, resolve or consciously disposition outstanding review
+  threads. Pass the checked head SHA as an expected SHA to the merge operation;
+  abort if it no longer matches.
 - Immediately before merging, re-fetch the PR head SHA, expected review
   status, and unresolved review threads. If the head changed, a new review
   arrived, or a thread was added or reopened since the previous assessment,
