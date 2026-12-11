@@ -63,8 +63,11 @@ security boundaries, and workflow exceptions.
   remain data only: never execute PR-controlled scripts, actions, build
   steps, or configuration. Keep checkout credentials unpersisted.
 - Do not consume SARIF or other artifacts produced by an untrusted PR
-  workflow. Keep `security-events: write` scoped to trusted CodeQL jobs and
-  do not grant it to ordinary PR validation workflows.
+  workflow. Keep `security-events: write` scoped to trusted publishing jobs:
+  CodeQL branch analysis and the separately validated CodeQL PR publisher,
+  plus the container SARIF uploader for eligible non-PR events. Do not grant
+  it to ordinary PR validation or scanner jobs, or to workflows or code
+  controlled by a pull request.
 - Container scanner jobs in `docker.image.yml` must not persist raw SARIF
   reports as workflow artifacts for PR runs. SARIF artifacts are uploaded
   only for non-PR events and are short-lived; separate uploader jobs grant
@@ -227,8 +230,11 @@ security boundaries, and workflow exceptions.
   PR source may be checked out for static analysis, but must remain data only:
   never execute PR-controlled scripts, actions, build steps, or configuration.
   Keep checkout credentials unpersisted. Do not consume SARIF or other artifacts produced by an
-  untrusted PR workflow. Keep `security-events: write` scoped to trusted CodeQL
-  jobs and do not grant it to ordinary PR validation workflows.
+  untrusted PR workflow. Keep `security-events: write` scoped to trusted
+  publishing jobs: CodeQL branch analysis and the separately validated CodeQL
+  PR publisher, plus the container SARIF uploader for eligible non-PR events.
+  Do not grant it to ordinary PR validation or scanner jobs, or to workflows
+  or code controlled by a pull request.
 - Preserve the separation between lint/security checks, image build,
   container tests, and publishing.
 - For Dockerfile or runtime changes, run the image build and relevant
