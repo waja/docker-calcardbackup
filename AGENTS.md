@@ -9,6 +9,11 @@ security boundaries, and workflow exceptions.
 ## Repository-specific workflow
 
 - Pull requests target `development`, the repository's integration branch.
+- Create every new pull request as a Draft, even when implementation,
+  validation, and self-review are already complete. Keep it in Draft
+  throughout implementation, validation, and self-review. Mark it ready
+  only after explicit user approval; return it to Draft if further
+  implementation work becomes necessary.
 - For ordinary PRs, wait for the automated reviews configured and expected
   for that PR before merging. Determine expected reviewers from repository
   and organization configuration and documented trigger conditions; a
