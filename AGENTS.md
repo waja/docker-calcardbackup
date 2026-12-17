@@ -2,9 +2,11 @@
 
 These instructions extend the shared development guidelines in
 [waja/waja/AGENTS.md](https://github.com/waja/waja/blob/main/AGENTS.md).
-The central guidelines apply to this repository. This file documents
-project-specific architecture, Docker behavior, release procedures, CI,
-security boundaries, and workflow exceptions.
+The central guidelines apply to this repository. Before making changes,
+retrieve and read the current shared `AGENTS.md`; the link alone does not
+load its instructions. This file documents project-specific architecture,
+Docker behavior, release procedures, CI, security boundaries, and workflow
+exceptions.
 
 ## Repository-specific workflow
 
