@@ -2,18 +2,15 @@
 
 These instructions extend the shared development guidelines in
 [waja/waja/AGENTS.md](https://github.com/waja/waja/blob/main/AGENTS.md).
-The central guidelines apply to this repository. This file documents
-project-specific architecture, Docker behavior, release procedures, CI,
-security boundaries, and workflow exceptions.
+The central guidelines apply to this repository. Before making changes,
+retrieve and read the current shared `AGENTS.md`; the link alone does not
+load its instructions. This file documents project-specific architecture,
+Docker behavior, release procedures, CI, security boundaries, and workflow
+exceptions.
 
 ## Repository-specific workflow
 
 - Pull requests target `development`, the repository's integration branch.
-- Create every new pull request as a Draft, even when implementation,
-  validation, and self-review are already complete. Keep it in Draft
-  throughout implementation, validation, and self-review. Mark it ready
-  only after explicit user approval; return it to Draft if further
-  implementation work becomes necessary.
 - For ordinary PRs, wait for the automated reviews configured and expected
   for that PR before merging. Determine expected reviewers from repository
   and organization configuration and documented trigger conditions; a
