@@ -31,7 +31,8 @@ The user running the container must have following permissions:
 - write access to further mounted host paths (`/path/to/my/backup/folder` etc.)
 - access to nextcloud's database (`SELECT` privilege at a minimum)
 
-Additionally, all files changing at runtime such as `BACKUP_LOG`, `CRONTAB_FILE` and `MARIADB_CLIENT_CNF` must point to writable mounts or volumes inside the container, for instance `/backup`:
+Additionally, all files changing at runtime such as `BACKUP_LOG`, `CRONTAB_FILE` and `MARIADB_CLIENT_CNF` must point to writable mounts or volumes inside the container, for instance `/backup`.
+Either pass the variable to `docker run` as options such as `-e BACKUP_LOG=/backup/backup.log` or prepare an `env` file with:
 
     BACKUP_LOG=/backup/backup.log
     CRONTAB_FILE=/backup/crontab.conf
@@ -48,6 +49,7 @@ Assuming user with `uid=1000` and `gid=1000` meets above requirements:
         --link mysql \
         --volume /path/to/my/backup/folder:/backup \
         --volume /path/to/my/nextcloud/config:/nextcloud/config:ro \
+        --env-file env \
         waja/calcardbackup
 
 
