@@ -14,11 +14,13 @@
 ## Usage
 
 <!-- textlint-disable -->
+
     docker container run -d \
         --link mysql \
         --volume /path/to/my/backup/folder:/backup \
         --volume /path/to/my/nextcloud/config:/nextcloud/config \
         waja/calcardbackup
+
 <!-- textlint-enable -->
 
 ## Running rootlessly as a dedicated user
@@ -38,10 +40,8 @@ Either pass the variable to `docker run` as options such as `-e BACKUP_LOG=/back
     CRONTAB_FILE=/backup/crontab.conf
     MARIADB_CLIENT_CNF=/backup/mariadb-client.cnf
 
-
 Start the rootless container with `--user` and `--read-only` flags. `--user` designates the user with limited privileges while `--read-only` prevents changes to the core image.
 Assuming user with `uid=1000` and `gid=1000` meets above requirements:
-
 
     docker container run -d \
         --user 1000:1000 \
@@ -51,7 +51,6 @@ Assuming user with `uid=1000` and `gid=1000` meets above requirements:
         --volume /path/to/my/nextcloud/config:/nextcloud/config:ro \
         --env-file env \
         waja/calcardbackup
-
 
 ## Docker compose
 
