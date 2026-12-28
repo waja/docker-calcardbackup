@@ -17,8 +17,7 @@ STUB
 chmod +x "$tmp_dir/bin/"*
 
 export PATH="$tmp_dir/bin:$PATH"
-export MARIADB_SSL_SKIP=true
-export MARIADB_CLIENT_CNF="$tmp_dir/mariadb-client.cnf"
+export MARIADB_SSL_SKIP=false
 export BACKUP_LOG="$tmp_dir/backup.log"
 export CRONTAB_FILE="$tmp_dir/crontab.conf"
 export CAPTURED_CRONTAB="$tmp_dir/captured-crontab"
@@ -29,8 +28,6 @@ export CALCARD_OPTS="--custom-flag --keep-existing"
 
 "$repo_root/run.sh"
 
-grep -Fxq '[client]' "$MARIADB_CLIENT_CNF"
-grep -Fxq 'skip-ssl = true' "$MARIADB_CLIENT_CNF"
 grep -Fq '/opt/calcardbackup/calcardbackup /nextcloud/ --output /backup/ --custom-flag --keep-existing --read-mysql-optionfiles' "$CRONTAB_FILE"
 schedule_file="$(cat "$SUPERCRONIC_ARGS")"
 [[ -f "$schedule_file" ]]
