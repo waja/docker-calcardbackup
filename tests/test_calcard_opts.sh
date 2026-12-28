@@ -33,4 +33,4 @@ schedule_file="$(cat "$SUPERCRONIC_ARGS")"
 [[ -f "$schedule_file" ]]
 cmp -s "$CRONTAB_FILE" "$schedule_file"
 
-printf 'run.sh preserves custom CALCARD_OPTS when MARIADB_SSL_SKIP=true\n'
+printf 'run.sh preserves custom CALCARD_OPTS and passes a private schedule to Supercronic\n'
