@@ -32,6 +32,8 @@ export CALCARD_OPTS="--custom-flag --keep-existing"
 grep -Fxq '[client]' "$MARIADB_CLIENT_CNF"
 grep -Fxq 'skip-ssl = true' "$MARIADB_CLIENT_CNF"
 grep -Fq '/opt/calcardbackup/calcardbackup /nextcloud/ --output /backup/ --custom-flag --keep-existing --read-mysql-optionfiles' "$CRONTAB_FILE"
-grep -Fxq -- "$CRONTAB_FILE" "$SUPERCRONIC_ARGS"
+schedule_file="$(cat "$SUPERCRONIC_ARGS")"
+[[ -f "$schedule_file" ]]
+cmp -s "$CRONTAB_FILE" "$schedule_file"
 
 printf 'run.sh preserves custom CALCARD_OPTS when MARIADB_SSL_SKIP=true\n'
