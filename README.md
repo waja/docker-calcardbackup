@@ -40,6 +40,8 @@ Either pass the variable to `docker run` as options such as `-e BACKUP_LOG=/back
     CRONTAB_FILE=/backup/crontab.conf
 
 Start the rootless container with `--user` and `--read-only` flags. `--user` designates the user with limited privileges while `--read-only` prevents changes to the core image.
+Make `/tmp` writable with `--tmpfs` for the error handler to properly log output.
+
 Assuming user with `uid=1000` and `gid=1000` meets above requirements:
 
     docker container run -d \
@@ -48,6 +50,7 @@ Assuming user with `uid=1000` and `gid=1000` meets above requirements:
         --link mysql \
         --volume /path/to/my/backup/folder:/backup \
         --volume /path/to/my/nextcloud/config:/nextcloud/config:ro \
+        --tmpfs /tmp:rw,mode=1777 \
         --env-file env \
         waja/calcardbackup
 
