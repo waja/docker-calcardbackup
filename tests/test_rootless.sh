@@ -82,10 +82,7 @@ included_cnf_target="$(docker exec "$container_one" readlink /etc/my.cnf.d/my.cn
 [[ "$included_cnf_target" == "/etc/my.cnf.d/mariadb-client.cnf" ]] || fail "MariaDB option-file include points to $included_cnf_target"
 
 db_client="$(docker exec "$container_one" sh -c 'command -v mariadb || command -v mysql')" || fail "no MariaDB/MySQL client executable found"
-defaults_output="$(docker exec "$container_one" bash -c '"'"'
-	client="$1"
-	"$client" --defaults-extra-file=<(printf "%s\\n" "[client]" "user = rootless-test" "password = placeholder") --print-defaults
-'"'"' _ "$db_client")"
+defaults_output="$(docker exec "$container_one" bash -c 'client="$1"; "$client" --defaults-extra-file=<(printf "%s\n" "[client]" "user = rootless-test" "password = placeholder") --print-defaults' _ "$db_client")"
 grep -Fq -- '--skip-ssl' <<<"$defaults_output" || fail "MariaDB client did not load skip-ssl from its option-file chain"
 
 pid1_comm="$(docker exec "$container_one" cat /proc/1/comm)"
