@@ -92,16 +92,20 @@ if docker exec --user 0 "$container_one" sh -c 'touch /etc/rootless-test-write' 
 fi
 
 # Verify that invalid MariaDB configuration paths and unwritable log paths fail
-# immediately rather than silently starting without the requested settings.
-if docker run --rm --user 1000:1000 --read-only --tmpfs /tmp:rw,mode=1777 \
+# immediately with actionable diagnostics.
+if output="$(docker run --rm --user 1000:1000 --read-only --tmpfs /tmp:rw,mode=1777 \
 	--env MARIADB_SSL_SKIP=true --env MARIADB_CLIENT_CNF=/backup/unsupported.cnf \
-	--mount "type=bind,source=$backup_dir,target=/backup" "$image_ref" >/dev/null 2>&1; then
+	--mount "type=bind,source=$backup_dir,target=/backup" "$image_ref" 2>&1)"; then
 	fail "unsupported MARIADB_CLIENT_CNF path unexpectedly succeeded"
 fi
+grep -Fq 'MARIADB_CLIENT_CNF must be /backup/mariadb-client.cnf' <<<"$output" ||
+	fail "unsupported MARIADB_CLIENT_CNF path did not produce an actionable error"
 
-if docker run --rm --user 1000:1000 --read-only --tmpfs /tmp:rw,mode=1777 \
-	--env BACKUP_LOG=/rootless-test/backup.log "$image_ref" >/dev/null 2>&1; then
+if output="$(docker run --rm --user 1000:1000 --read-only --tmpfs /tmp:rw,mode=1777 \
+	--env BACKUP_LOG=/rootless-test/backup.log "$image_ref" 2>&1)"; then
 	fail "unwritable BACKUP_LOG unexpectedly succeeded"
 fi
+grep -Fq 'Cannot create log or crontab directory' <<<"$output" ||
+	fail "unwritable BACKUP_LOG did not produce an actionable error"
 
 printf 'Rootless/read-only integration test passed for %s\n' "$image_ref"
