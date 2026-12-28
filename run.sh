@@ -65,11 +65,21 @@ if ! : >>"$BACKUP_LOG"; then
 fi
 
 BACKUP_LOG_CRON=$(printf "%s" "$BACKUP_LOG" | sed 's/%/\\%/g')
-if ! printf "%s\n" "${CRON_TIME:=5 4 * * *} ${BACKUP_CMD} >> ${BACKUP_LOG_CRON} 2>&1" >"$CRONTAB_FILE"; then
+# Keep a private schedule snapshot for this container. CRONTAB_FILE remains
+# available at its configured path for compatibility/inspection, but another
+# container sharing that volume cannot change the schedule Supercronic reads.
+if ! SCHEDULE_FILE=$(mktemp /tmp/calcardbackup-crontab.XXXXXX); then
+	echo "ERROR: Cannot create a private Supercronic schedule in /tmp." >&2
+	exit 1
+fi
+if ! printf "%s\\n" "${CRON_TIME:=5 4 * * *} ${BACKUP_CMD} >> ${BACKUP_LOG_CRON} 2>&1" >"$SCHEDULE_FILE"; then
+	echo "ERROR: Cannot write private Supercronic schedule: $SCHEDULE_FILE" >&2
+	exit 1
+fi
+if ! cp "$SCHEDULE_FILE" "$CRONTAB_FILE"; then
 	echo "ERROR: Cannot create CRONTAB_FILE: $CRONTAB_FILE" >&2
 	exit 1
 fi
-
 tail -F "$BACKUP_LOG" &
 
 if [ -n "${INIT_BACKUP}" ]; then
