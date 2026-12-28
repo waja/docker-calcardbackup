@@ -40,7 +40,9 @@ Either pass the variable to `docker run` as options such as `-e BACKUP_LOG=/back
     CRONTAB_FILE=/backup/crontab.conf
 
 Start the rootless container with `--user` and `--read-only` flags. `--user` designates the user with limited privileges while `--read-only` prevents changes to the core image.
-Make `/tmp` writable with `--tmpfs` for the error handler to properly log output.
+Make `/tmp` writable with `--tmpfs`. The container creates a private schedule snapshot there before starting Supercronic. This prevents containers sharing the same backup volume and `CRONTAB_FILE` from changing each other's active schedule. The configured `CRONTAB_FILE` remains available as a copy for inspection.
+
+When `MARIADB_SSL_SKIP=true`, the generated MariaDB client option file is stored at `/backup/mariadb-client.cnf`. The image's MariaDB option-file search path contains a symlink to this file, so it remains usable with a read-only root filesystem. `MARIADB_CLIENT_CNF` may be set to `/backup/mariadb-client.cnf` or its in-image symlink `/etc/my.cnf.d/mariadb-client.cnf`; other paths are rejected because the MariaDB client would not automatically read them.
 
 Assuming user with `uid=1000` and `gid=1000` meets above requirements:
 
@@ -72,5 +74,6 @@ There is a [`docker-compose-example.yml`](https://raw.githubusercontent.com/waja
     BACKUP_LOG        log file for startup and scheduled backups; defaults to `/backup.log` (optional)
     CRONTAB_FILE      generated crontab file; defaults to `/crontab.conf` (optional)
     MARIADB_SSL_SKIP  set to 'true' to prevent mariadb client force to use SSL
+    MARIADB_CLIENT_CNF path for the MariaDB client option file; in this image use /backup/mariadb-client.cnf (optional)
 
 Both paths may be absolute or relative. Relative paths are resolved against the container's working directory. Parent directories are created during startup; the paths must still be writable. `BACKUP_LOG` must not contain `#`, because it is embedded in the generated cron command.
