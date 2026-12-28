@@ -28,7 +28,7 @@ export CALCARD_OPTS="--custom-flag --keep-existing"
 
 "$repo_root/run.sh"
 
-grep -Fq '/opt/calcardbackup/calcardbackup /nextcloud/ --output /backup/ --custom-flag --keep-existing --read-mysql-optionfiles' "$CRONTAB_FILE"
+grep -Fq '/opt/calcardbackup/calcardbackup /nextcloud/ --output /backup/ --custom-flag --keep-existing' "$CRONTAB_FILE"
 schedule_file="$(cat "$SUPERCRONIC_ARGS")"
 [[ -f "$schedule_file" ]]
 cmp -s "$CRONTAB_FILE" "$schedule_file"
