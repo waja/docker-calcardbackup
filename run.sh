@@ -11,12 +11,28 @@ fi
 source "$OPTIONS_LIB"
 
 if [ "${MARIADB_SSL_SKIP:=false}" == "true" ]; then
-	MARIADB_CLIENT_CNF="${MARIADB_CLIENT_CNF:-/etc/my.cnf.d/mariadb-client.cnf}"
-	mkdir -p "$(dirname "$MARIADB_CLIENT_CNF")"
-	cat >"$MARIADB_CLIENT_CNF" <<EOF
+	# The image provides a read-only-safe symlink from the MariaDB option-file
+	# search path to this writable file on /backup.
+	MARIADB_CLIENT_CNF="${MARIADB_CLIENT_CNF:-/backup/mariadb-client.cnf}"
+	case "$MARIADB_CLIENT_CNF" in
+	/backup/mariadb-client.cnf|/etc/my.cnf.d/mariadb-client.cnf) ;;
+	*)
+		echo "ERROR: MARIADB_CLIENT_CNF must be /backup/mariadb-client.cnf (or its /etc/my.cnf.d symlink)." >&2
+		exit 1
+		;;
+	esac
+	if ! mkdir -p /backup; then
+		echo "ERROR: Cannot prepare /backup for MariaDB client configuration." >&2
+		exit 1
+	fi
+	if ! cat >"$MARIADB_CLIENT_CNF" <<EOF
 [client]
 skip-ssl = true
 EOF
+	then
+		echo "ERROR: Cannot write MariaDB client configuration: $MARIADB_CLIENT_CNF" >&2
+		exit 1
+	fi
 	calcardbackup_enable_mysql_optionfiles
 fi
 BACKUP_CMD="/opt/calcardbackup/calcardbackup ${NC_DIR:=/nextcloud/} --output ${BACKUP_DIR:=/backup/} ${CALCARD_OPTS:=-i}"
@@ -74,4 +90,4 @@ if [ -n "${INIT_BACKUP}" ]; then
 fi
 
 echo "=> Running cron task manager"
-exec supercronic "$CRONTAB_FILE"
+exec supercronic "$SCHEDULE_FILE"
