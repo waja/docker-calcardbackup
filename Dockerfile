@@ -45,8 +45,10 @@ RUN curl -L "https://codeberg.org/BernieO/calcardbackup/archive/v$CALCARDBACKUP_
   apk del build-dependencies && \
   # Install needed packages
   apk --no-cache add bash curl findutils mysql-client postgresql-client sqlite gzip zip gnupg supercronic && \
-  # Create backup dir and make our start script executable
-  mkdir /backup
+  # Keep MariaDB's option-file search path read-only-safe by linking it to /backup.
+  mkdir -p /backup /etc/my.cnf.d && \
+  ln -sfn /backup/mariadb-client.cnf /etc/my.cnf.d/mariadb-client.cnf && \
+  ln -sfn /etc/my.cnf.d/mariadb-client.cnf /etc/my.cnf.d/my.cnf
 
 VOLUME ["/backup"]
 
